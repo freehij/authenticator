@@ -1,6 +1,7 @@
 package io.github.freehij.authenticator.util;
 
 import com.google.common.collect.Maps;
+import io.github.freehij.authenticator.Authenticator;
 import io.github.freehij.authenticator.data.Values;
 import io.github.freehij.loader.util.Reflector;
 import net.minecraft.core.Holder;
@@ -78,6 +79,7 @@ public class PlayerAuthData {
                         new Class[] { MobEffectInstance.class, Entity.class },
                         effect, null
                 );
+            Authenticator.server.getCommands().sendCommands(player);
         }
     }
 
@@ -107,7 +109,8 @@ public class PlayerAuthData {
 
     public static void removeSafe(ServerPlayer player) {
         if (!exists(player)) return;
-        getPlayerData(player).restore();
+        PlayerData data = getPlayerData(player);
         map.remove(player);
+        data.restore();
     }
 }

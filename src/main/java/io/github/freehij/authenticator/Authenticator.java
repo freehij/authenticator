@@ -3,6 +3,7 @@ package io.github.freehij.authenticator;
 import io.github.freehij.authenticator.util.*;
 import io.github.freehij.authenticator.data.*;
 import io.github.freehij.loader.util.Logger;
+import net.minecraft.SharedConstants;
 import net.minecraft.server.MinecraftServer;
 
 public class Authenticator {
@@ -10,6 +11,8 @@ public class Authenticator {
     public static final Config config = new Config("config/authenticator.json");
     public static final DataBase database = new DataBase("database/authenticator");
     public static MinecraftServer server;
+    public static boolean SERIALIZABLE_COMMANDS =
+            SharedConstants.getCurrentVersion().dataVersion().version() >= 5128;
 
     public static void init(MinecraftServer server) {
         Logger.info("Initializing Authenticator.", MOD_ID);

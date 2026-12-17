@@ -1,11 +1,11 @@
 package io.github.freehij.authenticator.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.*;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.github.freehij.authenticator.Authenticator;
+import io.github.freehij.authenticator.util.CommandCompat;
 import io.github.freehij.authenticator.data.*;
 import io.github.freehij.authenticator.util.*;
 import net.minecraft.commands.*;
@@ -31,7 +31,7 @@ public class AuthenticatorCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> registerNode = dispatcher.register(
                 Commands.literal("register")
-                        .then(Commands.argument("password", StringArgumentType.greedyString())
+                        .then(Commands.argument("password", CommandCompat.greedyString())
                                 .executes(context -> {
                                     executeRegister(context);
                                     return 1;
@@ -41,7 +41,7 @@ public class AuthenticatorCommands {
 
         LiteralCommandNode<CommandSourceStack> unregisterNode = dispatcher.register(
                 Commands.literal("unregister")
-                        .then(Commands.argument("password", StringArgumentType.greedyString())
+                        .then(Commands.argument("password", CommandCompat.greedyString())
                                 .executes(context -> {
                                     executeUnregister(context);
                                     return 1;
@@ -51,7 +51,7 @@ public class AuthenticatorCommands {
 
         LiteralCommandNode<CommandSourceStack> loginNode = dispatcher.register(
                 Commands.literal("login")
-                        .then(Commands.argument("password", StringArgumentType.greedyString())
+                        .then(Commands.argument("password", CommandCompat.greedyString())
                                 .executes(context -> {
                                     executeLogin(context);
                                     return 1;
@@ -61,47 +61,47 @@ public class AuthenticatorCommands {
 
         dispatcher.register(
                 Commands.literal("authenticator")
-                        .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+                        .requires(CommandCompat.requiresAdmin())
                         .then(Commands.literal("login")
-                                .then(Commands.argument("target", StringArgumentType.string())
+                                .then(Commands.argument("target", CommandCompat.string())
                                         .suggests(PLAYERS_SUGGESTION)
                                         .executes(context -> {
                                             executeAdminLogin(context);
                                             return 1;
                                         })))
                         .then(Commands.literal("register")
-                                .then(Commands.argument("target", StringArgumentType.string())
+                                .then(Commands.argument("target", CommandCompat.string())
                                         .suggests(PLAYERS_SUGGESTION)
-                                        .then(Commands.argument("password", StringArgumentType.string())
+                                        .then(Commands.argument("password", CommandCompat.string())
                                                 .executes(context -> {
                                                     executeAdminRegister(context, false);
                                                     return 1;
                                                 })
-                                                .then(Commands.argument("login", BoolArgumentType.bool())
+                                                .then(Commands.argument("login", CommandCompat.bool())
                                                         .executes(context -> {
                                                             executeAdminRegister(
                                                                     context,
-                                                                    BoolArgumentType.getBool(context, "login")
+                                                                    CommandCompat.getBool(context, "login")
                                                             );
                                                             return 1;
                                                         })))))
                         .then(Commands.literal("unregister")
-                                .then(Commands.argument("target", StringArgumentType.string())
+                                .then(Commands.argument("target", CommandCompat.string())
                                         .suggests(PLAYERS_SUGGESTION)
                                         .executes(context -> {
                                             executeAdminUnregister(context, false);
                                             return 1;
                                         })
-                                        .then(Commands.argument("logout", BoolArgumentType.bool())
+                                        .then(Commands.argument("logout", CommandCompat.bool())
                                                 .executes(context -> {
                                                     executeAdminUnregister(
                                                             context,
-                                                            BoolArgumentType.getBool(context, "logout")
+                                                            CommandCompat.getBool(context, "logout")
                                                     );
                                                     return 1;
                                                 }))))
                         .then(Commands.literal("logout")
-                                .then(Commands.argument("target", StringArgumentType.string())
+                                .then(Commands.argument("target", CommandCompat.string())
                                         .suggests(PLAYERS_SUGGESTION)
                                         .executes(context -> {
                                             executeAdminLogout(context);
@@ -109,32 +109,32 @@ public class AuthenticatorCommands {
                                         })))
                         .then(Commands.literal("messages")
                                 .then(Commands.literal("get")
-                                        .then(Commands.argument("key", StringArgumentType.string())
+                                        .then(Commands.argument("key", CommandCompat.string())
                                                 .suggests(MESSAGE_KEYS_SUGGESTION)
                                                 .executes(context -> {
                                                     executeMessageGet(context);
                                                     return 1;
                                                 })))
                                 .then(Commands.literal("set")
-                                        .then(Commands.argument("key", StringArgumentType.string())
+                                        .then(Commands.argument("key", CommandCompat.string())
                                                 .suggests(MESSAGE_KEYS_SUGGESTION)
-                                                .then(Commands.argument("value", StringArgumentType.greedyString())
+                                                .then(Commands.argument("value", CommandCompat.greedyString())
                                                         .executes(context -> {
                                                             executeMessageSet(context);
                                                             return 1;
                                                         })))))
                         .then(Commands.literal("values")
                                 .then(Commands.literal("get")
-                                        .then(Commands.argument("key", StringArgumentType.string())
+                                        .then(Commands.argument("key", CommandCompat.string())
                                                 .suggests(VALUE_KEYS_SUGGESTION)
                                                 .executes(context -> {
                                                     executeValueGet(context);
                                                     return 1;
                                                 })))
                                 .then(Commands.literal("set")
-                                        .then(Commands.argument("key", StringArgumentType.string())
+                                        .then(Commands.argument("key", CommandCompat.string())
                                                 .suggests(VALUE_KEYS_SUGGESTION)
-                                                .then(Commands.argument("value", StringArgumentType.greedyString())
+                                                .then(Commands.argument("value", CommandCompat.greedyString())
                                                         .executes(context -> {
                                                             executeValueSet(context);
                                                             return 1;
@@ -142,25 +142,20 @@ public class AuthenticatorCommands {
         );
     }
 
-    static final SuggestionProvider<CommandSourceStack> PLAYERS_SUGGESTION = (context, builder) -> {
-        for (ServerPlayer player : context.getSource().getServer().getPlayerList().getPlayers()) {
+    static final SuggestionProvider<CommandSourceStack> PLAYERS_SUGGESTION = CommandCompat.serverSuggestions(server -> {
+        List<String> names = new ArrayList<>();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (Utils.isLocal(player.connection)) continue;
-            builder.suggest(player.getName().getString());
+            names.add(player.getName().getString());
         }
-        return builder.buildFuture();
-    };
+        return names;
+    });
 
     static final SuggestionProvider<CommandSourceStack> MESSAGE_KEYS_SUGGESTION =
-            (context, builder) -> {
-                MESSAGE_KEYS.forEach(builder::suggest);
-                return builder.buildFuture();
-            };
+            CommandCompat.serverSuggestions(server -> MESSAGE_KEYS);
 
     static final SuggestionProvider<CommandSourceStack> VALUE_KEYS_SUGGESTION =
-            (context, builder) -> {
-                VALUE_KEYS.forEach(builder::suggest);
-                return builder.buildFuture();
-            };
+            CommandCompat.serverSuggestions(server -> VALUE_KEYS);
 
     static void executeRegister(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
@@ -178,7 +173,7 @@ public class AuthenticatorCommands {
             return;
         }
 
-        String password = StringArgumentType.getString(context, "password");
+        String password = CommandCompat.getString(context, "password");
         if (password.length() > Values.maxPasswordLength) {
             source.sendSystemMessage(Component.literal(
                     Messages.replaceSpecialSequence(Messages.passwordTooLong, Values.maxPasswordLength)));
@@ -205,7 +200,7 @@ public class AuthenticatorCommands {
         if (Utils.isLocal(player.connection)) return;
 
         String username = source.getTextName();
-        String password = StringArgumentType.getString(context, "password");
+        String password = CommandCompat.getString(context, "password");
         if (Authenticator.database.checkPassword(username, password)) {
             Authenticator.database.remove(username);
             PlayerAuthData.createNew(player);
@@ -231,7 +226,7 @@ public class AuthenticatorCommands {
             return;
         }
 
-        String password = StringArgumentType.getString(context, "password");
+        String password = CommandCompat.getString(context, "password");
         if (Authenticator.database.checkPassword(username, password)) {
             Sessions.updateSession(username, player.getIpAddress());
             snapPlayer(source);
@@ -245,7 +240,7 @@ public class AuthenticatorCommands {
     }
 
     static void executeAdminLogin(CommandContext<CommandSourceStack> context) {
-        String target = StringArgumentType.getString(context, "target");
+        String target = CommandCompat.getString(context, "target");
         ServerPlayer player = Authenticator.server.getPlayerList().getPlayerByName(target);
         if (player == null) {
             context.getSource().sendSystemMessage(Component.literal("§cPlayer is offline."));
@@ -263,7 +258,7 @@ public class AuthenticatorCommands {
     }
 
     static void executeAdminLogout(CommandContext<CommandSourceStack> context) {
-        String target = StringArgumentType.getString(context, "target");
+        String target = CommandCompat.getString(context, "target");
         ServerPlayer player = Authenticator.server.getPlayerList().getPlayerByName(target);
         if (player == null) {
             context.getSource().sendSystemMessage(Component.literal("§cPlayer is offline."));
@@ -282,7 +277,7 @@ public class AuthenticatorCommands {
     }
 
     static void executeAdminRegister(CommandContext<CommandSourceStack> context, boolean shouldLogin) {
-        String username = StringArgumentType.getString(context, "target");
+        String username = CommandCompat.getString(context, "target");
         ServerPlayer player = Authenticator.server.getPlayerList().getPlayerByName(username);
         if (player != null && Utils.isLocal(player.connection)) return;
 
@@ -291,7 +286,7 @@ public class AuthenticatorCommands {
             return;
         }
 
-        String password = StringArgumentType.getString(context, "password");
+        String password = CommandCompat.getString(context, "password");
         if (password.length() > Values.maxPasswordLength) {
             context.getSource().sendSystemMessage(Component.literal(
                     Messages.replaceSpecialSequence(Messages.passwordTooLong, Values.maxPasswordLength)));
@@ -321,7 +316,7 @@ public class AuthenticatorCommands {
     }
 
     static void executeAdminUnregister(CommandContext<CommandSourceStack> context, boolean shouldLogout) {
-        String username = StringArgumentType.getString(context, "target");
+        String username = CommandCompat.getString(context, "target");
         ServerPlayer player = Authenticator.server.getPlayerList().getPlayerByName(username);
         if (player != null && Utils.isLocal(player.connection)) return;
 
@@ -350,7 +345,7 @@ public class AuthenticatorCommands {
     }
 
     static void executeMessageGet(CommandContext<CommandSourceStack> context) {
-        String key = StringArgumentType.getString(context, "key");
+        String key = CommandCompat.getString(context, "key");
         String value = Utils.getMessage(key);
         if (value == null) {
             context.getSource().sendSystemMessage(Component.literal("§cUnknown message key."));
@@ -360,8 +355,8 @@ public class AuthenticatorCommands {
     }
 
     static void executeMessageSet(CommandContext<CommandSourceStack> context) {
-        String key = StringArgumentType.getString(context, "key");
-        String value = StringArgumentType.getString(context, "value");
+        String key = CommandCompat.getString(context, "key");
+        String value = CommandCompat.getString(context, "value");
         if (Utils.setMessage(key, value)) {
             context.getSource().sendSystemMessage(Component.literal("§aMessage updated."));
         } else {
@@ -370,7 +365,7 @@ public class AuthenticatorCommands {
     }
 
     static void executeValueGet(CommandContext<CommandSourceStack> context) {
-        String key = StringArgumentType.getString(context, "key");
+        String key = CommandCompat.getString(context, "key");
         String value = Utils.getValue(key);
         if (value == null) {
             context.getSource().sendSystemMessage(Component.literal("§cUnknown value key."));
@@ -380,8 +375,8 @@ public class AuthenticatorCommands {
     }
 
     static void executeValueSet(CommandContext<CommandSourceStack> context) {
-        String key = StringArgumentType.getString(context, "key");
-        String value = StringArgumentType.getString(context, "value");
+        String key = CommandCompat.getString(context, "key");
+        String value = CommandCompat.getString(context, "value");
         if (Utils.setValue(key, value)) {
             context.getSource().sendSystemMessage(Component.literal("§aValue updated."));
         } else {
