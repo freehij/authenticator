@@ -9,7 +9,8 @@ import net.minecraft.server.MinecraftServer;
 public class Authenticator {
     public static final String MOD_ID = "Authenticator";
     public static final Config config = new Config("config/authenticator.json");
-    public static final DataBase database = new DataBase("database/authenticator");
+    public static final Config databaseConfig = new Config("config/authenticator_database.json");
+    public static DataBase database;
     public static MinecraftServer server;
     public static boolean SERIALIZABLE_COMMANDS =
             SharedConstants.getCurrentVersion().dataVersion().version() >= 5128;
@@ -35,11 +36,31 @@ public class Authenticator {
         Values.maxPasswordLength = config.get("max_password_length", 16);
         Values.maxLoginAttempts = config.get("max_login_attempts", 5);
         Values.loginTimeOut = config.get("login_timeout", 1200);
-        Values.saveInterval = config.get("save_interval", -1);
         Values.sessions = config.get("sessions", false);
         Values.sessionTime = config.get("session_time", 1800);
-        Values.compressDatabase = config.get("compress_database", Values.compressDatabase);
-        Values.encryptionType = config.get("encryption_type", Values.encryptionType);
+        Values.compressDatabase = databaseConfig.get("compress_database", Values.compressDatabase);
+        Values.encryptionType = databaseConfig.get("encryption_type", Values.encryptionType);
+        Values.saveInterval = databaseConfig.get("save_interval", Values.saveInterval);
+        if (Values.saveInterval == 0) Values.saveInterval = 1;
+        String type = databaseConfig.get("type", "SQLITE").toUpperCase();
+        String file = databaseConfig.get("file", "database/authenticator");
+        String sqliteFile = databaseConfig.get("sqlite_file", "database/authenticator.db");
+        String mysqlUrl = databaseConfig.get("mysql_url",
+                "jdbc:mysql://localhost:3306/authenticator?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8");
+        String mysqlUsername = databaseConfig.get("mysql_username", "root");
+        String mysqlPassword = databaseConfig.get("mysql_password", "");
+        databaseConfig.remove("mysql_host");
+        databaseConfig.remove("mysql_port");
+        databaseConfig.remove("mysql_database");
+        databaseConfig.save();
+        database = switch (type) {
+            case "MYSQL" -> new MySQLDataBase(mysqlUrl, mysqlUsername, mysqlPassword);
+            case "FILE" -> new FileDataBase(file);
+            default -> new SQLiteDataBase(sqliteFile);
+        };
+        config.remove("compress_database");
+        config.remove("encryption_type");
+        config.remove("save_interval");
         config.save();
     }
 }

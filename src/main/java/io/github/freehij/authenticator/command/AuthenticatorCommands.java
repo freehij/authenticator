@@ -24,8 +24,7 @@ public class AuthenticatorCommands {
 
     static final List<String> VALUE_KEYS = Arrays.asList(
             "min_password_length", "max_password_length", "max_login_attempts",
-            "login_timeout", "save_interval", "sessions", "session_time",
-            "compress_database", "encryption_type"
+            "login_timeout", "sessions", "session_time"
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {

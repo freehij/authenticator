@@ -49,6 +49,10 @@ public class Config extends File {
         data.put(key, String.valueOf(value));
     }
 
+    public void remove(String key) {
+        data.remove(key);
+    }
+
     @Override
     public void save() {
         try {

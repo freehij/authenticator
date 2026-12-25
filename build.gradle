@@ -15,11 +15,14 @@ repositories {
 dependencies {
     compileOnly 'com.github.freehij:javaagent-modloader:main-SNAPSHOT'
     compileOnly 'com.mojang:brigadier:1.3.11'
+    compileOnly 'com.mojang:datafixerupper:11.0.22'
     compileOnly 'com.azure:azure-json:1.5.1'
     compileOnly 'org.jspecify:jspecify:1.0.0'
     compileOnly 'it.unimi.dsi:fastutil:8.5.18'
     compileOnly 'io.netty:netty-all:4.2.7.Final'
     compileOnly 'com.google.guava:guava:33.5.0-jre'
+    implementation 'org.xerial:sqlite-jdbc:3.49.1.0'
+    implementation 'com.mysql:mysql-connector-j:9.1.0'
 }
 
 mcartifact {
@@ -34,5 +37,8 @@ processResources {
 }
 
 jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class'
     archiveFileName = "${project.name}-${project.mod_version}-26.1+.jar"
 }

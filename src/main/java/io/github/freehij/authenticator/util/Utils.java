@@ -64,11 +64,8 @@ public class Utils {
             case "max_password_length" -> String.valueOf(Values.maxPasswordLength);
             case "max_login_attempts" -> String.valueOf(Values.maxLoginAttempts);
             case "login_timeout" -> String.valueOf(Values.loginTimeOut);
-            case "save_interval" -> String.valueOf(Values.saveInterval);
             case "sessions" -> String.valueOf(Values.sessions);
             case "session_time" -> String.valueOf(Values.sessionTime);
-            case "compress_database" -> String.valueOf(Values.compressDatabase);
-            case "encryption_type" -> Values.encryptionType.name();
             default -> null;
         };
     }
@@ -92,10 +89,6 @@ public class Utils {
                     Values.loginTimeOut = Integer.parseInt(value);
                     Authenticator.config.set(key, Values.loginTimeOut);
                     break;
-                case "save_interval":
-                    Values.saveInterval = Integer.parseInt(value);
-                    Authenticator.config.set(key, Values.saveInterval);
-                    break;
                 case "sessions":
                     Values.sessions = parseBoolean(value);
                     Authenticator.config.set(key, Values.sessions);
@@ -103,14 +96,6 @@ public class Utils {
                 case "session_time":
                     Values.sessionTime = Integer.parseInt(value);
                     Authenticator.config.set(key, Values.sessionTime);
-                    break;
-                case "compress_database":
-                    Values.compressDatabase = parseBoolean(value);
-                    Authenticator.config.set(key, Values.compressDatabase);
-                    break;
-                case "encryption_type":
-                    Values.encryptionType = Cryptography.EncryptionType.valueOf(value.toUpperCase());
-                    Authenticator.config.set(key, Values.encryptionType.name());
                     break;
                 default:
                     return false;

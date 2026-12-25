@@ -8,6 +8,7 @@ import io.github.freehij.loader.constant.At;
 import io.github.freehij.loader.constant.Shift;
 import io.github.freehij.loader.util.InjectionHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
@@ -35,5 +36,44 @@ public class ServerGamePacketListenerImplInjection {
     public static void handleMovePlayerInjection(InjectionHelper helper) {
         ServerPlayer player = ((ServerGamePacketListenerImpl) helper.getSelf()).player;
         if (PlayerAuthData.exists(player)) helper.setCancelled(true);
+    }
+
+    @Inject(method = {
+            "handleSetCreativeModeSlot",
+            "handleContainerButtonClick",
+            "handleContainerClose",
+            "handleRenameItem",
+            "handleSetBeaconPacket",
+            "handleBundleItemSelectedPacket",
+            "handleEditBook",
+            "handlePickItemFromBlock",
+            "handlePickItemFromEntity",
+            "handleUseItemOn",
+            "handleUseItem",
+            "handleInteract",
+            "handleAttack",
+            "handlePunch",
+            "handleAnimate",
+            "handleSetCarriedItem",
+            "handlePlayerCommand",
+            "handlePlayerAbilities",
+            "handleChangeGameMode"
+    })
+    public static void handleGameplayInjection(InjectionHelper helper) {
+        ServerPlayer player = ((ServerGamePacketListenerImpl) helper.getSelf()).player;
+        if (PlayerAuthData.exists(player)) helper.setCancelled(true);
+    }
+
+    @Inject(method = "handlePlayerAction")
+    public static void handlePlayerActionInjection(InjectionHelper helper,
+                                                   @NLocal(index = 1) ServerboundPlayerActionPacket packet) {
+        ServerPlayer player = ((ServerGamePacketListenerImpl) helper.getSelf()).player;
+        if (!PlayerAuthData.exists(player)) return;
+        ServerboundPlayerActionPacket.Action action = packet.getAction();
+        if (action == ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK ||
+                action == ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK ||
+                action == ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK ||
+                action.name().equals("CHANGE_DESTROY_DIRECTION")) return;
+        helper.setCancelled(true);
     }
 }

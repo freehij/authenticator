@@ -8,6 +8,7 @@ import io.github.freehij.loader.annotation.noreflection.NLocal;
 import io.github.freehij.loader.util.InjectionHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
 
 @EditClass("net/minecraft/server/level/ServerPlayer")
 public class ServerPlayerInjection {
@@ -21,6 +22,8 @@ public class ServerPlayerInjection {
         ServerPlayer player = (ServerPlayer) helper.getSelf();
         if (PlayerAuthData.exists(player)) {
             helper.setCancelled(true);
+            if (player.connection != null && player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL)
+                player.setGameMode(GameType.SURVIVAL);
             player.fallDistance = 0;
             if (player.tickCount % 5 == 0) player.connection.teleport(0, 65, 0, 0, 0);
             if (player.tickCount % 80 == 0 || player.tickCount == 1) {

@@ -36,5 +36,6 @@ public class MinecraftServerInjection {
     public static void stopServerInjection(@NField(name = "playerList") PlayerList playerList) {
         for (ServerPlayer player : playerList.getPlayers()) PlayerAuthData.removeSafe(player);
         Authenticator.database.save();
+        Authenticator.database.close();
     }
 }
