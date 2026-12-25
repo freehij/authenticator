@@ -4,6 +4,8 @@ import io.github.freehij.authenticator.Authenticator;
 import io.github.freehij.authenticator.util.PlayerAuthData;
 import io.github.freehij.authenticator.data.Values;
 import io.github.freehij.loader.annotation.*;
+import io.github.freehij.loader.annotation.noreflection.NField;
+import io.github.freehij.loader.annotation.noreflection.NLocal;
 import io.github.freehij.loader.constant.At;
 import io.github.freehij.loader.util.InjectionHelper;
 import net.minecraft.server.MinecraftServer;
@@ -13,9 +15,9 @@ import net.minecraft.server.players.PlayerList;
 @SuppressWarnings("deprecation")
 @EditClass("net/minecraft/server/MinecraftServer")
 public class MinecraftServerInjection {
-    @Inject(at = At.RETURN)
-    public static void mainInjection(InjectionHelper helper) {
-        Authenticator.init((MinecraftServer) helper.getSelf());
+    @Inject(at = At.RETURN, provideHelper = false)
+    public static void mainInjection(@NLocal(index = 0) MinecraftServer server) {
+        Authenticator.init(server);
         new Thread(() -> {
             if (Values.saveInterval <= -1) return;
             while (Authenticator.server.isRunning()) {
@@ -30,9 +32,8 @@ public class MinecraftServerInjection {
         }).start();
     }
 
-    @Inject(method = "stopServer")
-    public static void stopServerInjection(InjectionHelper helper) {
-        PlayerList playerList = (PlayerList) helper.getReflector().getField("playerList").get();
+    @Inject(method = "stopServer", provideHelper = false)
+    public static void stopServerInjection(@NField(name = "playerList") PlayerList playerList) {
         for (ServerPlayer player : playerList.getPlayers()) PlayerAuthData.removeSafe(player);
         Authenticator.database.save();
     }

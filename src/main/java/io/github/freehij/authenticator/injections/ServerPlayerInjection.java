@@ -4,15 +4,16 @@ import io.github.freehij.authenticator.Authenticator;
 import io.github.freehij.authenticator.util.PlayerAuthData;
 import io.github.freehij.authenticator.data.*;
 import io.github.freehij.loader.annotation.*;
+import io.github.freehij.loader.annotation.noreflection.NLocal;
 import io.github.freehij.loader.util.InjectionHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 @EditClass("net/minecraft/server/level/ServerPlayer")
 public class ServerPlayerInjection {
-    @Inject(method = "disconnect")
-    public static void disconnectInjection(InjectionHelper helper) {
-        PlayerAuthData.removeSafe((ServerPlayer) helper.getSelf());
+    @Inject(method = "disconnect", provideHelper = false)
+    public static void disconnectInjection(@NLocal(index = 0) ServerPlayer player) {
+        PlayerAuthData.removeSafe(player);
     }
 
     @Inject(method = "doTick")

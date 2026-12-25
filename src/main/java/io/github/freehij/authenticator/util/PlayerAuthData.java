@@ -32,7 +32,7 @@ public class PlayerAuthData {
 
     public static class PlayerData {
         final ServerPlayer player;
-        final double x, y, z;
+        final double x, y, z, fallDistance;
         final float pitch, yaw, health;
         final ItemStack[] mainInvItems;
         final EnumMap<EquipmentSlot, ItemStack> equipmentInvItems = new EnumMap<>(EquipmentSlot.class);
@@ -46,6 +46,7 @@ public class PlayerAuthData {
             pitch = player.getYRot();
             yaw = player.getXRot();
             health = player.getHealth();
+            fallDistance = player.fallDistance;
             Reflector invReflector = new Reflector(Inventory.class, player.getInventory());
             mainInvItems = ((List<ItemStack>) invReflector.getField("items").get()).toArray(new ItemStack[0]);
             equipmentInvItems.putAll(((EnumMap<EquipmentSlot, ItemStack>) invReflector.getField("equipment")
@@ -57,6 +58,7 @@ public class PlayerAuthData {
             player.connection.teleport(x, y, z, pitch, yaw);
             player.connection.resetPosition();
             player.setHealth(health);
+            player.fallDistance = fallDistance;
             Reflector invReflector = new Reflector(Inventory.class, player.getInventory());
             List<ItemStack> mainInv = (List<ItemStack>) invReflector.getField("items").get();
             for (int i = 0; i < 36; i++) {
@@ -105,6 +107,7 @@ public class PlayerAuthData {
         player.getInventory().clearContent();
         player.tickCount = 0;
         player.getActiveEffectsMap().clear();
+        player.fallDistance = 0;
     }
 
     public static void removeSafe(ServerPlayer player) {
