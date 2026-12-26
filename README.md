@@ -17,10 +17,10 @@ Download the latest release [here](https://github.com/freehij/authenticator/rele
 
 # Configuring
 Configuration is located in `/config/authenticator.json`.  
+Note that `login_timeout` and `save_interval` should be specified in ticks while `session_time` is in seconds.  
 Database configuration is located in `/config/authenticator_database.json` and can only be edited from the file.  
 Supported `type` values: `SQLITE` (default), `MYSQL`, `FILE`.  
-Settings should be pretty straight forward.  
-Note that `login_timeout` and `save_interval` should be specified in ticks while `session_time` is in seconds.
+Other settings should be pretty straight forward.
 
 # TODO
 - Config library instead of a custom solution.

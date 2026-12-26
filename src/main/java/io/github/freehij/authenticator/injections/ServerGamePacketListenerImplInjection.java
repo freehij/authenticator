@@ -4,6 +4,7 @@ import io.github.freehij.authenticator.util.PlayerAuthData;
 import io.github.freehij.authenticator.data.Messages;
 import io.github.freehij.loader.annotation.*;
 import io.github.freehij.loader.annotation.noreflection.NLocal;
+import io.github.freehij.loader.constant.ArgMode;
 import io.github.freehij.loader.constant.At;
 import io.github.freehij.loader.constant.Shift;
 import io.github.freehij.loader.util.InjectionHelper;
@@ -58,13 +59,13 @@ public class ServerGamePacketListenerImplInjection {
             "handlePlayerCommand",
             "handlePlayerAbilities",
             "handleChangeGameMode"
-    })
+    }, argMode = ArgMode.NONE)
     public static void handleGameplayInjection(InjectionHelper helper) {
         ServerPlayer player = ((ServerGamePacketListenerImpl) helper.getSelf()).player;
         if (PlayerAuthData.exists(player)) helper.setCancelled(true);
     }
 
-    @Inject(method = "handlePlayerAction")
+    @Inject(method = "handlePlayerAction", argMode = ArgMode.NONE)
     public static void handlePlayerActionInjection(InjectionHelper helper,
                                                    @NLocal(index = 1) ServerboundPlayerActionPacket packet) {
         ServerPlayer player = ((ServerGamePacketListenerImpl) helper.getSelf()).player;

@@ -5,6 +5,7 @@ import io.github.freehij.authenticator.util.PlayerAuthData;
 import io.github.freehij.authenticator.data.*;
 import io.github.freehij.loader.annotation.*;
 import io.github.freehij.loader.annotation.noreflection.NLocal;
+import io.github.freehij.loader.constant.ArgMode;
 import io.github.freehij.loader.util.InjectionHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,7 +18,7 @@ public class ServerPlayerInjection {
         PlayerAuthData.removeSafe(player);
     }
 
-    @Inject(method = "doTick")
+    @Inject(method = "doTick", argMode = ArgMode.NONE)
     public static void tickInjection(InjectionHelper helper) {
         ServerPlayer player = (ServerPlayer) helper.getSelf();
         if (PlayerAuthData.exists(player)) {
@@ -36,7 +37,7 @@ public class ServerPlayerInjection {
         }
     }
 
-    @Inject(method = "hurtServer")
+    @Inject(method = "hurtServer", argMode = ArgMode.NONE)
     public static void hurtServerInjection(InjectionHelper helper) {
         if (PlayerAuthData.exists((ServerPlayer) helper.getSelf())) {
             helper.setReturnValue(false);
