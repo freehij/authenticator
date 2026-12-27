@@ -3,14 +3,11 @@ package io.github.freehij.authenticator.util;
 import com.google.common.collect.Maps;
 import io.github.freehij.authenticator.Authenticator;
 import io.github.freehij.authenticator.data.Values;
-import io.github.freehij.loader.util.Reflector;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Inventory;
@@ -65,17 +62,15 @@ public class PlayerAuthData {
             FoodData foodData = player.getFoodData();
             foodLevel = foodData.getFoodLevel();
             saturationLevel = foodData.getSaturationLevel();
-            Reflector foodReflector = new Reflector(FoodData.class, foodData);
-            exhaustionLevel = foodReflector.getField("exhaustionLevel").getFloat();
-            foodTickTimer = foodReflector.getField("tickTimer").getInt();
+            exhaustionLevel = foodData.exhaustionLevel;
+            foodTickTimer = foodData.tickTimer;
             gameMode = player.gameMode.getGameModeForPlayer();
             abilities = player.getAbilities().pack();
             attributes = player.getAttributes().pack();
             fallFlying = player.isFallFlying();
-            Reflector invReflector = new Reflector(Inventory.class, player.getInventory());
-            mainInvItems = ((List<ItemStack>) invReflector.getField("items").get()).toArray(new ItemStack[0]);
-            equipmentInvItems.putAll(((EnumMap<EquipmentSlot, ItemStack>) invReflector.getField("equipment")
-                    .getField("items").get()));
+            Inventory inventory = player.getInventory();
+            mainInvItems = inventory.items.toArray(new ItemStack[0]);
+            equipmentInvItems.putAll(inventory.equipment.items);
             effects = Maps.newHashMap(player.getActiveEffectsMap());
         }
 
@@ -85,14 +80,9 @@ public class PlayerAuthData {
             if (player.connection != null) player.setGameMode(gameMode);
             player.getAbilities().apply(abilities);
             player.onUpdateAbilities();
-            player.getActiveEffectsMap().putAll(effects);
-            Reflector playerReflector = new Reflector(LivingEntity.class, player);
+            player.getActiveEffectsMap().clear();
             for (MobEffectInstance effect : effects.values())
-                playerReflector.invokeRaw(
-                        "onEffectAdded",
-                        new Class[] { MobEffectInstance.class, Entity.class },
-                        effect, null
-                );
+                player.forceAddEffect(effect, null);
             player.getAttributes().apply(attributes);
             player.setHealth(health);
             player.setAirSupply(airSupply);
@@ -103,22 +93,14 @@ public class PlayerAuthData {
             FoodData foodData = player.getFoodData();
             foodData.setFoodLevel(foodLevel);
             foodData.setSaturation(saturationLevel);
-            Reflector foodReflector = new Reflector(FoodData.class, foodData);
-            foodReflector.setField("exhaustionLevel", exhaustionLevel);
-            foodReflector.setField("tickTimer", foodTickTimer);
-            Reflector invReflector = new Reflector(Inventory.class, player.getInventory());
-            List<ItemStack> mainInv = (List<ItemStack>) invReflector.getField("items").get();
+            foodData.exhaustionLevel = exhaustionLevel;
+            foodData.tickTimer = foodTickTimer;
+            Inventory inventory = player.getInventory();
             for (int i = 0; i < 36; i++) {
-                mainInv.set(i, mainInvItems[i]);
-                player.connection.send(player.getInventory().createInventoryUpdatePacket(i));
+                inventory.items.set(i, mainInvItems[i]);
+                player.connection.send(inventory.createInventoryUpdatePacket(i));
             }
-            EnumMap<EquipmentSlot, ItemStack> equipmentInv =
-                    (EnumMap<EquipmentSlot, ItemStack>)
-                            invReflector
-                                    .getField("equipment")
-                                    .getField("items")
-                                    .get();
-            equipmentInv.putAll(equipmentInvItems);
+            inventory.equipment.items.putAll(equipmentInvItems);
             if (fallFlying) player.startFallFlying();
             player.tickCount = 0;
             refreshPermissions(player);
@@ -169,9 +151,8 @@ public class PlayerAuthData {
         FoodData foodData = player.getFoodData();
         foodData.setFoodLevel(20);
         foodData.setSaturation(20f);
-        Reflector foodReflector = new Reflector(FoodData.class, foodData);
-        foodReflector.setField("exhaustionLevel", 0f);
-        foodReflector.setField("tickTimer", 0);
+        foodData.exhaustionLevel = 0f;
+        foodData.tickTimer = 0;
         player.setPos(0, 65, 0);
         player.setYRot(0);
         player.setXRot(0);

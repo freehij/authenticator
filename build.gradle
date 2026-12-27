@@ -23,15 +23,37 @@ mcartifact {
     environment = project.environment
 }
 
+sourceSets.main.java.srcDir 'src/stub/java'
+
+def modVersion = providers.gradleProperty('mod_version').get()
+
 processResources {
     filesMatching('mod.properties') {
-        expand(project.properties)
+        expand(mod_version: modVersion)
     }
 }
 
 jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
-    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class'
+
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', '**/module-info.class'
+    exclude 'META-INF/versions/**', 'META-INF/native-image/**', 'META-INF/INDEX.LIST'
+    exclude 'META-INF/maven/org.xerial/sqlite-jdbc/LICENSE'
+    exclude 'META-INF/maven/org.xerial/sqlite-jdbc/LICENSE.zentus'
+    exclude 'META-INF/maven/org.xerial/sqlite-jdbc/pom.xml'
+    exclude 'META-INF/maven/org.xerial/sqlite-jdbc/VERSION'
+    exclude 'CONTRIBUTING.md', 'INFO_BIN', 'INFO_SRC', 'LICENSE', 'README'
+
+    exclude 'google/**'
+    exclude 'com/google/protobuf/**'
+    exclude 'com/mysql/cj/x/**'
+    exclude 'com/mysql/cj/xdevapi/**'
+    exclude 'com/mysql/cj/protocol/x/**'
+    exclude 'com/mysql/cj/DataStoreMetadataImpl.class'
+    exclude 'com/mysql/cj/MysqlxSession.class'
+
+    exclude 'net/**'
+
     archiveFileName = "${project.name}-${project.mod_version}-26.1+.jar"
 }

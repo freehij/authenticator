@@ -29,5 +29,6 @@ Other settings should be pretty straight forward.
 These will most likely not be fixed so don't report them.
 - Might be incompatible with some plugins/mods (mostly anticheats).
 - Mild performance issues with big player count.
+- Players will load 0, 0 on join.
 
 Other than that feel free to open an [issue](https://github.com/freehij/authenticator/issues/new) if you notice one!
